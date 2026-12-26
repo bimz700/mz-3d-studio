@@ -1,0 +1,11 @@
+*.keystore
+*.jks
+keystore-password.txt
+.env
+.env.*
+*.apk
+*.aab
+*.idsig
+*.mz3d
+node_modules/
+.vercel/

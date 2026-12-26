@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mz 3D Studio — Panel Admin</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #0b0b0d; color: #f2f2f2; font-family: system-ui, sans-serif; padding: 20px 16px 60px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 14px; margin: 12px 0 24px; }
+  header img { width: 56px; height: 56px; border-radius: 14px; }
+  h1 { font-size: 22px; }
+  header p, .credit { color: #9a9aa3; font-size: 13px; }
+  .card { background: #151518; border: 1px solid #26262c; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 16px; margin-bottom: 4px; }
+  .card .desc { color: #9a9aa3; font-size: 13px; margin-bottom: 14px; }
+  label { display: block; font-size: 13px; color: #c9c9d1; margin: 12px 0 6px; }
+  input[type=text], input[type=url], input[type=password], input[type=email], textarea {
+    width: 100%; background: #0e0e10; border: 1px solid #2c2c33; border-radius: 10px;
+    color: #f2f2f2; padding: 11px 12px; font-size: 15px; font-family: inherit;
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: #ff7a1a; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .switch { position: relative; width: 52px; height: 30px; flex: none; }
+  .switch input { opacity: 0; width: 100%; height: 100%; position: absolute; margin: 0; cursor: pointer; }
+  .track { position: absolute; inset: 0; background: #2c2c33; border-radius: 99px; transition: .2s; pointer-events: none; }
+  .track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
+    background: #f2f2f2; border-radius: 50%; transition: .2s; }
+  .switch input:checked + .track { background: #ff7a1a; }
+  .switch input:checked + .track::after { left: 25px; }
+  button { background: #ff7a1a; color: #16100a; border: 0; border-radius: 12px;
+    padding: 14px 20px; font-size: 16px; font-weight: 700; width: 100%; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  .status { text-align: center; font-size: 14px; margin-top: 12px; min-height: 20px; }
+  .ok { color: #4ade80; } .err { color: #f87171; }
+  a { color: #ff7a1a; }
+  .hidden { display: none; }
+  .credit { text-align: center; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="/logo.webp" alt="Logo Mz 3D Studio">
+    <div>
+      <h1>Mz 3D Studio</h1>
+      <p>Panel Admin — update &amp; pemberitahuan</p>
+    </div>
+  </header>
+
+  <section id="loginCard" class="card">
+    <h2>Masuk</h2>
+    <p class="desc">Masukkan email dan kata sandi admin buat mengubah pengaturan aplikasi.</p>
+    <label for="email">Email</label>
+    <input type="email" id="email" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="password">Kata sandi</label>
+    <input type="password" id="password" autocomplete="current-password">
+    <div style="height:14px"></div>
+    <button id="loginBtn">Masuk</button>
+    <p class="status" id="loginStatus"></p>
+    <p style="text-align:center;margin-top:6px"><a href="#" id="forgotLink">Lupa kata sandi?</a></p>
+    <div id="forgotBox" class="hidden">
+      <label for="forgotEmail">Email admin</label>
+      <input type="email" id="forgotEmail" autocomplete="email" autocapitalize="none" spellcheck="false">
+      <div style="height:10px"></div>
+      <button type="button" id="otpBtn">Kirim Kode OTP ke Email</button>
+      <div id="resetBox" class="hidden">
+        <label for="otp">Kode OTP (6 digit, berlaku 10 menit)</label>
+        <input type="text" id="otp" autocomplete="one-time-code" inputmode="numeric" maxlength="6">
+        <label for="newPassword">Kata sandi baru</label>
+        <input type="password" id="newPassword" autocomplete="new-password">
+        <label for="newPassword2">Ulangi kata sandi baru</label>
+        <input type="password" id="newPassword2" autocomplete="new-password">
+        <div style="height:10px"></div>
+        <button type="button" id="resetBtn">Pasang Kata Sandi Baru</button>
+      </div>
+      <p class="status" id="forgotStatus"></p>
+    </div>
+  </section>
+
+  <form id="panel" class="hidden">
+    <section class="card">
+      <h2>Notif Update</h2>
+      <p class="desc">Aplikasi membandingkan versinya dengan versi terbaru di sini.</p>
+      <label for="latestVersion">Versi terbaru</label>
+      <input type="text" id="latestVersion" placeholder="1.0.0">
+      <label for="downloadUrl">Link unduh APK</label>
+      <input type="url" id="downloadUrl" placeholder="https://...">
+      <label for="changelog">Catatan perubahan</label>
+      <textarea id="changelog" placeholder="Apa yang baru di versi ini?"></textarea>
+      <label for="minVersion">Versi minimum (di bawah ini wajib update)</label>
+      <input type="text" id="minVersion" placeholder="1.0.0">
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <div>
+          <h2>Pemberitahuan</h2>
+          <p class="desc" style="margin:0">Pengumuman yang tampil di dalam aplikasi.</p>
+        </div>
+        <span class="switch"><input type="checkbox" id="annEnabled"><span class="track"></span></span>
+      </div>
+      <label for="annTitle">Judul</label>
+      <input type="text" id="annTitle" placeholder="Halo!">
+      <label for="annMessage">Isi pemberitahuan</label>
+      <textarea id="annMessage"></textarea>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <div>
+          <h2>Mode Perawatan</h2>
+          <p class="desc" style="margin:0">Aplikasi menampilkan pesan perawatan.</p>
+        </div>
+        <span class="switch"><input type="checkbox" id="maintEnabled"><span class="track"></span></span>
+      </div>
+      <label for="maintMessage">Pesan perawatan</label>
+      <textarea id="maintMessage"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>Ganti Kata Sandi</h2>
+      <p class="desc">Ganti kata sandi admin panel ini.</p>
+      <label for="oldPassword">Kata sandi lama</label>
+      <input type="password" id="oldPassword" autocomplete="current-password">
+      <label for="changePassword">Kata sandi baru</label>
+      <input type="password" id="changePassword" autocomplete="new-password">
+      <label for="changePassword2">Ulangi kata sandi baru</label>
+      <input type="password" id="changePassword2" autocomplete="new-password">
+      <div style="height:12px"></div>
+      <button type="button" id="changeBtn">Ganti Kata Sandi</button>
+      <p class="status" id="changeStatus"></p>
+    </section>
+
+    <button type="submit" id="saveBtn">Simpan Pengaturan</button>
+    <p class="status" id="saveStatus"></p>
+    <p class="credit">Endpoint yang dibaca aplikasi: <a href="/api/config" target="_blank">/api/config</a></p>
+  </form>
+
+  <p class="credit">Mz 3D Studio oleh Bima Aldyansyah · Bimz</p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+async function loadPanel() {
+  const res = await fetch('/api/admin');
+  if (!res.ok) return false;
+  const c = await res.json();
+  $('latestVersion').value = c.update.latestVersion || '';
+  $('downloadUrl').value = c.update.downloadUrl || '';
+  $('changelog').value = c.update.changelog || '';
+  $('minVersion').value = c.update.minVersion || '';
+  $('annEnabled').checked = !!c.announcement.enabled;
+  $('annTitle').value = c.announcement.title || '';
+  $('annMessage').value = c.announcement.message || '';
+  $('maintEnabled').checked = !!c.maintenance.enabled;
+  $('maintMessage').value = c.maintenance.message || '';
+  $('loginCard').classList.add('hidden');
+  $('panel').classList.remove('hidden');
+  return true;
+}
+
+$('loginBtn').addEventListener('click', async () => {
+  $('loginBtn').disabled = true;
+  $('loginStatus').textContent = '';
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('email').value, password: $('password').value })
+    });
+    if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.error || 'Email atau kata sandi salah'); }
+    await loadPanel();
+  } catch (e) {
+    $('loginStatus').textContent = e.message;
+    $('loginStatus').className = 'status err';
+  } finally {
+    $('loginBtn').disabled = false;
+  }
+});
+$('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
+$('email').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('password').focus(); });
+
+$('forgotLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  $('forgotBox').classList.toggle('hidden');
+  $('forgotEmail').value = $('email').value;
+});
+
+$('otpBtn').addEventListener('click', async () => {
+  $('otpBtn').disabled = true;
+  $('forgotStatus').textContent = 'Mengirim kode OTP...';
+  $('forgotStatus').className = 'status';
+  try {
+    const res = await fetch('/api/forgot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('forgotEmail').value })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Gagal mengirim OTP');
+    $('forgotStatus').textContent = data.message || 'Kode OTP terkirim ke email admin.';
+    $('forgotStatus').className = 'status ok';
+    $('resetBox').classList.remove('hidden');
+  } catch (err) {
+    $('forgotStatus').textContent = err.message;
+    $('forgotStatus').className = 'status err';
+  } finally {
+    $('otpBtn').disabled = false;
+  }
+});
+
+$('resetBtn').addEventListener('click', async () => {
+  $('resetBtn').disabled = true;
+  try {
+    const res = await fetch('/api/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: $('forgotEmail').value,
+        otp: $('otp').value,
+        password: $('newPassword').value,
+        confirm: $('newPassword2').value
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Gagal memasang kata sandi baru');
+    $('forgotStatus').textContent = 'Kata sandi baru terpasang. Silakan masuk memakai kata sandi baru.';
+    $('forgotStatus').className = 'status ok';
+    $('email').value = $('forgotEmail').value;
+    $('password').value = '';
+    $('otp').value = ''; $('newPassword').value = ''; $('newPassword2').value = '';
+  } catch (err) {
+    $('forgotStatus').textContent = err.message;
+    $('forgotStatus').className = 'status err';
+  } finally {
+    $('resetBtn').disabled = false;
+  }
+});
+
+$('changeBtn').addEventListener('click', async () => {
+  $('changeBtn').disabled = true;
+  try {
+    const res = await fetch('/api/change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        oldPassword: $('oldPassword').value,
+        password: $('changePassword').value,
+        confirm: $('changePassword2').value
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Gagal mengganti kata sandi');
+    $('changeStatus').textContent = 'Kata sandi berhasil diganti.';
+    $('changeStatus').className = 'status ok';
+    $('oldPassword').value = ''; $('changePassword').value = ''; $('changePassword2').value = '';
+  } catch (err) {
+    $('changeStatus').textContent = err.message;
+    $('changeStatus').className = 'status err';
+  } finally {
+    $('changeBtn').disabled = false;
+  }
+});
+
+$('panel').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('saveBtn').disabled = true;
+  $('saveStatus').textContent = 'Menyimpan...';
+  $('saveStatus').className = 'status';
+  const config = {
+    update: {
+      latestVersion: $('latestVersion').value.trim(),
+      downloadUrl: $('downloadUrl').value.trim(),
+      changelog: $('changelog').value,
+      minVersion: $('minVersion').value.trim()
+    },
+    announcement: {
+      enabled: $('annEnabled').checked,
+      title: $('annTitle').value,
+      message: $('annMessage').value
+    },
+    maintenance: {
+      enabled: $('maintEnabled').checked,
+      message: $('maintMessage').value
+    }
+  };
+  try {
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(config)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Gagal menyimpan');
+    $('saveStatus').textContent = 'Tersimpan. Aplikasi langsung membaca pengaturan baru.';
+    $('saveStatus').className = 'status ok';
+  } catch (err) {
+    $('saveStatus').textContent = err.message;
+    $('saveStatus').className = 'status err';
+  } finally {
+    $('saveBtn').disabled = false;
+  }
+});
+
+loadPanel();
+</script>
+</body>
+</html>
